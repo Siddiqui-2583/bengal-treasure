@@ -250,6 +250,108 @@ export const doormatProducts = [
   },
 ];
 
+export interface ProductDetailData {
+  images: string[];
+  sizes: { label: string; price: number }[];
+  description: string;
+  dimensions?: string;
+  features: string[];
+  cleaningInstructions: string;
+}
+
+const productDetailMap: Record<string, ProductDetailData> = {
+  "bluewave-trinket-basket": {
+    images: [
+      "https://beniboonon.com/cdn/shop/files/Bluewave---Trinket-Basket---set_800x.webp?v=1759144568",
+      "https://beniboonon.com/cdn/shop/files/Bluewave---Trinket-Basket---8_-x-3_800x.webp?v=1759144568",
+      "https://beniboonon.com/cdn/shop/files/Bluewave---Trinket-Basket---set_800x.webp?v=1759144568",
+      "https://beniboonon.com/cdn/shop/files/Bluewave---Trinket-Basket---8_-x-3_800x.webp?v=1759144568",
+    ],
+    sizes: [
+      { label: '8"x3" in.', price: 295 },
+      { label: '6.5"x3" in.', price: 245 },
+      { label: '5.5"x2.5" in.', price: 195 },
+    ],
+    description:
+      "Charming little jute baskets perfect for storing your everyday trinkets. They're durable, easy to clean, and add a sweet touch to tabletops or shelves!",
+    dimensions: "Large: 8 x 3 inches\nMedium: 6.5 x 3 inches\nSmall: 5.5 x 2.5 inches",
+    features: [
+      "100% natural jute",
+      "Locally designed & crafted by skilled artisans",
+      "Eco-friendly & sustainable",
+      "Color guarantee",
+    ],
+    cleaningInstructions:
+      "Spot clean with a damp cloth. Do not submerge in water. Air dry in shade. Avoid prolonged exposure to direct sunlight to preserve the natural color.",
+  },
+};
+
+function parsePriceNumber(priceStr: string): number {
+  const match = priceStr.match(/[\d,]+/);
+  return match ? parseInt(match[0].replace(",", ""), 10) : 0;
+}
+
+export function getAllProducts() {
+  return [...newArrivalsProducts, ...areaRugProducts, ...doormatProducts];
+}
+
+export function getProductDetail(productId: string): ProductDetailData {
+  if (productDetailMap[productId]) return productDetailMap[productId];
+  const product = getAllProducts().find((p) => p.id === productId);
+  const img = product?.image ?? "";
+  const hoverImg = product?.hoverImage ?? img;
+  return {
+    images: [img, hoverImg, img, hoverImg],
+    sizes: [{ label: "Standard", price: parsePriceNumber(product?.price ?? "0") }],
+    description: product?.name ?? "",
+    features: ["100% natural jute", "Eco-friendly & sustainable"],
+    cleaningInstructions:
+      "Spot clean with a damp cloth. Do not submerge in water. Air dry in shade.",
+  };
+}
+
+export function getCollectionDisplayName(slug: string): string {
+  const names: Record<string, string> = {
+    "new-arrivals": "New Arrivals",
+    "jute-rugs": "Area Rugs",
+    "doormatsjute-doormats": "Doormats",
+    "multi-braid-discount-collection": "Discount Collection",
+    baskets: "Baskets",
+    "multi-purpose-mats": "Multi-Purpose Mats",
+    "jute-table-sets": "Table Accents",
+  };
+  return (
+    names[slug] ??
+    slug
+      .split("-")
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(" ")
+  );
+}
+
+export function getCollectionProducts(collection: string) {
+  switch (collection) {
+    case "new-arrivals":
+      return newArrivalsProducts;
+    case "jute-rugs":
+      return areaRugProducts;
+    case "doormatsjute-doormats":
+      return doormatProducts;
+    default:
+      return getAllProducts();
+  }
+}
+
+export function getRelatedProducts(productId: string, collection: string) {
+  const collectionProds = getCollectionProducts(collection);
+  const others = collectionProds.filter((p) => p.id !== productId);
+  if (others.length >= 4) return others.slice(0, 4);
+  const allOthers = getAllProducts().filter(
+    (p) => p.id !== productId && !others.find((o) => o.id === p.id)
+  );
+  return [...others, ...allOthers].slice(0, 4);
+}
+
 export const galleryImages = [
   {
     src: "https://cdn.shopify.com/s/files/1/0320/8714/6541/files/ezgif.com-gif-maker.webp?v=1693388414",
